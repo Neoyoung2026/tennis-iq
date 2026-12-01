@@ -1,0 +1,245 @@
+{
+  "version": "2.2",
+  "tactics": [
+    {
+      "id": "serve1",
+      "title": "发球 + 下一拍",
+      "en": "Serve + 1",
+      "category": "发球进攻",
+      "categoryEn": "Serve patterns",
+      "goal": "用发球先制造回球质量或落点上的限制，再以预先准备的第一拍攻击空当。",
+      "goalEn": "Use the serve to constrain the return, then attack the open court with a planned first groundstroke.",
+      "when": "对手接发站位固定、回球方向可预测，或发球方拥有明确的正手/反手第一拍优势时。",
+      "whenEn": "When the return position is predictable or the server has a clear first-ball forehand/backhand advantage.",
+      "steps": [
+        "先观察接发者站位与惯用回球方向，不要每分机械使用同一落点。",
+        "用外角发球拉开对手，或用身体发球限制挥拍空间。",
+        "发球后根据预判向有利击球位置恢复，而不是盲目冲向场地中央。",
+        "第一拍优先打向空当或对手移动反方向；若回球质量高，先用深球保持主动。"
+      ],
+      "stepsEn": [
+        "Read the return position and preferred direction; avoid using one serve pattern mechanically.",
+        "Use a wide serve to stretch the returner or a body serve to jam the swing.",
+        "Recover toward the likely next contact rather than moving blindly to the centre.",
+        "Play the first ball into space or behind the moving opponent; if the return is strong, use depth to retain initiative."
+      ],
+      "counter": "接发者可以改变站位、挡深中路或回到发球方身体附近，打乱预设的第一拍。",
+      "counterEn": "The returner can vary position, block deep through the middle or return at the server to disrupt the planned first ball.",
+      "drill": "每侧各做 3 组：外角发球 5 球，下一拍打向对角空当；身体发球 5 球，下一拍打向反方向。记录发球落点和第一拍目标命中率。",
+      "drillEn": "Do three sets on each side: five wide serves followed by a shot to the opposite open court; five body serves followed by a shot behind the returner. Track serve placement and first-ball target rate.",
+      "mistakes": "发球落点没有质量却强行进攻；发球后站位失衡；第一拍只追求力量而忽略空间。",
+      "mistakesEn": "Forcing an attack after a weak serve, recovering off-balance, or choosing power over court geometry.",
+      "pattern": "wide"
+    },
+    {
+      "id": "return",
+      "title": "接发球：先中和，再反击",
+      "en": "Return: Neutralize, Then Counter",
+      "category": "接发策略",
+      "categoryEn": "Return patterns",
+      "goal": "先把强发球安全、深远地送回场内，争取进入中性相持，再寻找第二拍反击。",
+      "goalEn": "Put the serve back deep and safely, neutralize the point, then look for a counterattacking second ball.",
+      "when": "面对一发速度快、落点刁钻或发球后积极抢攻的对手。",
+      "whenEn": "Against a fast, well-placed first serve or a server who attacks immediately after serving.",
+      "steps": [
+        "根据对手发球特点调整站位：速度快可适当后移，二发可适当前压。",
+        "缩短引拍，优先稳定拍面与击球点，不必每次追求制胜分。",
+        "优先回深中路，减少对手角度；有充分时间时再回向对手弱侧。",
+        "接发后迅速恢复，准备应对发球方第一拍。"
+      ],
+      "stepsEn": [
+        "Adjust position to the serve: step back for pace, move forward against a weaker second serve.",
+        "Shorten the backswing and prioritize a stable contact rather than a winner.",
+        "Return deep through the middle to reduce angles; target a weaker side only with time.",
+        "Recover immediately for the server's first groundstroke."
+      ],
+      "counter": "发球方可通过发球落点变化、身体发球和下一拍反方向进攻，避免被接发者提前预判。",
+      "counterEn": "The server can vary placement, use the body serve and attack behind the returner's recovery.",
+      "drill": "教练或搭档连续发 20 球：10 个一发模拟球只要求深区回球，10 个二发模拟球要求主动抢点。记录回球入界率和深度。",
+      "drillEn": "Receive 20 feeds: ten first-serve simulations focused on depth, then ten second-serve simulations with an aggressive contact. Track in-play rate and depth.",
+      "mistakes": "面对强一发大幅挥拍；站位固定不变；接发后没有恢复准备。",
+      "mistakesEn": "Over-swinging against pace, using one fixed position and failing to recover after the return.",
+      "pattern": "return"
+    },
+    {
+      "id": "crosscourt",
+      "title": "斜线相持：先建立，再变线",
+      "en": "Crosscourt Construction, Then Redirect",
+      "category": "底线组织",
+      "categoryEn": "Baseline construction",
+      "goal": "利用斜线较长的安全距离和较低球网，建立稳定压力，等待适合变线的短球。",
+      "goalEn": "Use the longer diagonal and lower net clearance to build pressure, then change direction on a suitable short ball.",
+      "when": "双方都在底线、尚未出现明显进攻机会，或需要降低主动失误时。",
+      "whenEn": "When both players are behind the baseline and no clear attacking ball has appeared.",
+      "steps": [
+        "用斜线把球打向对手移动方向，优先保证深度和旋转。",
+        "观察对手是否被迫后退、击球点是否降低或回球变短。",
+        "只有在球短、击球点靠前且身体平衡时才变直线。",
+        "变线后跟随球调整站位，准备对方的反击线路。"
+      ],
+      "stepsEn": [
+        "Use crosscourt depth and spin to move the opponent while protecting margin.",
+        "Watch for a forced retreat, lower contact point or shorter reply.",
+        "Change down the line only when the ball is short, contact is forward and balance is good.",
+        "Recover according to the new ball direction and prepare for the counter."
+      ],
+      "counter": "对手可以改变斜线高度、用深中路压缩角度，或在变线后反击空当。",
+      "counterEn": "The opponent can vary height, use deep middle to reduce angles or counter into the space after a direction change.",
+      "drill": "斜线对拉 6 拍后，只有搭档回短球时才允许变直线；每组 2 分钟，记录正确变线次数。",
+      "drillEn": "Rally crosscourt for six shots; change down the line only when the partner leaves a short ball. Work in two-minute sets and count appropriate changes.",
+      "mistakes": "未建立压力就变线；击球时身体失衡；变线后站位没有跟进。",
+      "mistakesEn": "Changing direction before creating pressure, striking off-balance and failing to recover after the change.",
+      "pattern": "cross"
+    },
+    {
+      "id": "insideout",
+      "title": "正手内角 / 内外角组合",
+      "en": "Forehand Inside-Out / Inside-In",
+      "category": "进攻线路",
+      "categoryEn": "Attacking patterns",
+      "goal": "通过正手绕头或侧身创造攻击角度，先把对手拉出场地，再攻击另一侧空当。",
+      "goalEn": "Create a forehand angle, pull the opponent off court, then attack the space on the opposite side.",
+      "when": "有时间侧身、来球落在反手侧或中路偏反手区域，且对手站位偏中时。",
+      "whenEn": "When there is time to run around the backhand and the opponent is positioned near the middle.",
+      "steps": [
+        "提前判断来球并侧身移动，确保击球点在身体前方。",
+        "第一拍内外角正手拉开对手，线路要有足够旋转和安全边际。",
+        "观察对手回球方向；若对手回到原位，下一拍可打内角直线。",
+        "若对手提前预判，改用深中路或反手保持平衡，不要强行完成组合。"
+      ],
+      "stepsEn": [
+        "Read early and move around the backhand while keeping contact in front.",
+        "Use an inside-out forehand with enough spin and margin to pull the opponent wide.",
+        "Read the reply; if the opponent recovers centrally, use an inside-in forehand next.",
+        "If the opponent anticipates, reset through the middle or backhand rather than forcing the pattern."
+      ],
+      "counter": "对手可以提前向正手侧移动、压深反手位，或用直线球攻击侧身后留下的空当。",
+      "counterEn": "The opponent can shade toward the forehand side, attack deep to the backhand or go down the line into the space left by the run-around.",
+      "drill": "从反手侧喂球：侧身正手内外角 5 球，下一拍根据教练指令打内角或深中路。左右两侧各 3 组。",
+      "drillEn": "Feed to the backhand corner: hit five inside-out forehands, then respond to a coach's call with inside-in or deep-middle. Three sets per side.",
+      "mistakes": "侧身过早暴露意图；击球点落在身体后方；只追求角度导致失误。",
+      "mistakesEn": "Telegraphing the run-around too early, contacting behind the body and chasing angle without margin.",
+      "pattern": "insideout"
+    },
+    {
+      "id": "defense",
+      "title": "防守转进攻：高深球争取重置",
+      "en": "Defence to Offence: Reset with Depth",
+      "category": "攻防转换",
+      "categoryEn": "Transition",
+      "goal": "被对手拉出场地或压在底线后时，先争取时间和站位，再寻找反击机会。",
+      "goalEn": "When stretched or pushed behind the baseline, buy time and court position before counterattacking.",
+      "when": "处于跑动击球、失去平衡、被迫在底线后击球或对手连续进攻时。",
+      "whenEn": "When hitting on the run, off balance, behind the baseline or under repeated attacks.",
+      "steps": [
+        "优先把球打高、打深，争取飞行时间；不要在失衡时强行打边线。",
+        "回球后沿对角线或合理路径恢复，避免直线冲回中心。",
+        "当对手回球变短或击球点被迫后退时，向前移动并提高击球速度。",
+        "从防守转为进攻后，继续用深度和角度建立优势，不要急于一拍终结。"
+      ],
+      "stepsEn": [
+        "Use height and depth to buy time; avoid low-margin lines while off balance.",
+        "Recover along a sensible diagonal path rather than sprinting blindly to the centre.",
+        "Move forward and increase pace when the opponent's reply is short or contact is compromised.",
+        "After turning offence, keep building with depth and angles instead of forcing an immediate winner."
+      ],
+      "counter": "对手可通过短球、突然变线或上网，阻止防守方获得恢复时间。",
+      "counterEn": "The attacker can use a drop shot, sudden direction change or approach to deny recovery time.",
+      "drill": "搭档连续将球打向两侧，练习高深防守球 3 次后，收到短球再进攻；每组 8 球。",
+      "drillEn": "A partner moves you side to side. Play three high, deep defensive balls, then attack the short feed. Eight balls per set.",
+      "mistakes": "防守时打得过平；恢复路线错误；刚获得短球就盲目全力进攻。",
+      "mistakesEn": "Hitting too flat under pressure, recovering along the wrong path and overhitting the first short ball.",
+      "pattern": "defense"
+    },
+    {
+      "id": "approach",
+      "title": "随球上网：进攻球后压缩空间",
+      "en": "Approach and Volley",
+      "category": "前场进攻",
+      "categoryEn": "Net play",
+      "goal": "用高质量进攻球迫使对手在移动中防守，再跟进上网缩短对手反应时间。",
+      "goalEn": "Force a defensive reply with a quality approach, then move forward to reduce the opponent's reaction time.",
+      "when": "对手回球短、击球点低或被拉出场地，且进攻方有时间向前跟进时。",
+      "whenEn": "When the opponent leaves a short ball, contacts low or is pulled wide and the attacker has time to follow forward.",
+      "steps": [
+        "先确认短球质量和自己的平衡，不要从底线盲目冲网。",
+        "进攻球优先打向对手脚下或远离其强势击球侧。",
+        "随球向前移动，观察对手触球时做分腿垫步。",
+        "第一截击以深度和角度为主，优先打入空当，不必追求贴线。"
+      ],
+      "stepsEn": [
+        "Check the short ball and your balance before moving forward; do not rush from too far back.",
+        "Direct the approach at the opponent's feet or away from their strongest wing.",
+        "Follow the ball and split-step as the opponent makes contact.",
+        "Prioritize depth and angle on the first volley rather than aiming too close to the line."
+      ],
+      "counter": "对手可以使用穿越球、挑高球或低平回球攻击上网者的脚下。",
+      "counterEn": "The opponent can pass, lob or hit a low dipping ball at the approaching player's feet.",
+      "drill": "教练喂短球，练习一拍进攻后上网；搭档随机穿越或挑高。每组 10 球，记录第一截击是否控制住。",
+      "drillEn": "Feed a short ball, approach and volley while the partner randomly passes or lobs. Ten balls per set; track first-volley control.",
+      "mistakes": "进攻球不够深却上网；没有分腿垫步；第一截击过于追求角度。",
+      "mistakesEn": "Approaching behind a weak ball, skipping the split-step and over-angling the first volley.",
+      "pattern": "approach"
+    },
+    {
+      "id": "drop",
+      "title": "放短球：先建立深度威胁",
+      "en": "Drop Shot: Earn It with Depth",
+      "category": "节奏变化",
+      "categoryEn": "Change of pace",
+      "goal": "先用深球让对手留在底线附近，再利用对手后撤或站位靠后的时机放短。",
+      "goalEn": "Use deep shots to hold the opponent near the baseline, then drop short when their position or momentum makes recovery difficult.",
+      "when": "对手站位靠后、被深球压住，或正在向后移动时；不适合在被动失衡时随意放短。",
+      "whenEn": "When the opponent stands deep, is pinned by depth or is moving backwards; avoid drop shots from a defensive, off-balance position.",
+      "steps": [
+        "先用深区球建立后场压力，观察对手站位和重心。",
+        "选择身体平衡、击球点靠前的机会球，利用相似准备动作隐藏意图。",
+        "放短后向前跟进，准备对手救球后的下一拍。",
+        "如果对手提前上前或放短质量不足，准备挑高球或穿越球应对。"
+      ],
+      "stepsEn": [
+        "Build baseline pressure with depth and read the opponent's position and momentum.",
+        "Use a balanced, forward contact and disguise the drop shot with a similar preparation.",
+        "Move forward after the drop and prepare for the opponent's retrieval.",
+        "If the opponent anticipates or the drop is poor, be ready for a lob or passing shot."
+      ],
+      "counter": "对手可以提前上前、缩短站位，或用切削和变化球让放短者难以预判。",
+      "counterEn": "The opponent can move forward early, shorten their position or vary with slice to make the drop-shot pattern less predictable.",
+      "drill": "先连续打 3 个深区底线球，再在教练随机口令下放短；每组 10 球，统计放短落点与下一拍准备。",
+      "drillEn": "Hit three deep baseline balls, then play a drop shot on a random coach's call. Ten balls per set; track drop quality and next-shot readiness.",
+      "mistakes": "没有深球铺垫；击球点靠后；放短后留在原地。",
+      "mistakesEn": "Using it without depth preparation, contacting behind the body and failing to follow forward.",
+      "pattern": "drop"
+    },
+    {
+      "id": "pressure",
+      "title": "关键分：明确高概率方案",
+      "en": "Pressure Points: Commit to a High-Percentage Pattern",
+      "category": "关键分策略",
+      "categoryEn": "Pressure management",
+      "goal": "在关键分减少犹豫，以最熟悉、最能承受压力的发球和前三拍组合执行。",
+      "goalEn": "Reduce indecision on important points by committing to a familiar serve and first-three-shot pattern that holds up under pressure.",
+      "when": "破发点、局点、盘点、赛点，以及连续失分后需要重建执行节奏时。",
+      "whenEn": "Break points, game points, set points, match points and moments after a run of lost points.",
+      "steps": [
+        "赛前准备 2–3 套可信赖的发球和前三拍组合。",
+        "根据比分、对手站位和自己当天状态选择方案，不临时发明复杂战术。",
+        "关键分前明确目标落点和下一拍方向，使用固定呼吸和准备节奏。",
+        "执行后快速接受结果，下一分重新做决策，不把上一分带入下一分。"
+      ],
+      "stepsEn": [
+        "Prepare two or three trusted serve-plus-first-three-shot patterns before the match.",
+        "Choose based on score, opponent position and your current form; avoid inventing a complex tactic under pressure.",
+        "Name the target and next-shot direction, then use a consistent breathing and preparation routine.",
+        "Accept the outcome and reset for the next point rather than carrying the previous point forward."
+      ],
+      "counter": "对手会观察关键分中的惯用选择，因此需要在熟悉方案中保留落点和节奏变化。",
+      "counterEn": "Opponents may anticipate a preferred pattern on big points, so vary placement and tempo within trusted options.",
+      "drill": "模拟 30-40、平分、破发点等比分；每种比分连续练 5 分，记录决策是否清晰、执行是否按计划。",
+      "drillEn": "Simulate 30-40, deuce and break points. Play five points per score state and record decision clarity and execution.",
+      "mistakes": "关键分临时改变整套打法；过度追求制胜分；连续失误后加快节奏。",
+      "mistakesEn": "Changing the whole game plan under pressure, forcing winners and rushing after consecutive errors.",
+      "pattern": "pressure"
+    }
+  ]
+}

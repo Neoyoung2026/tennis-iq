@@ -1,4 +1,3 @@
-
 name: Update and publish Tennis IQ
 
 on:
@@ -20,38 +19,33 @@ concurrency:
 jobs:
   publish:
     runs-on: ubuntu-latest
-
+    timeout-minutes: 12
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
-
     steps:
-      - name: Checkout repository
-        uses: actions/checkout@v4
-
+      - uses: actions/checkout@v4
       - name: Refresh tennis headlines
-        run: |
-          if python3 update.py; then
-            echo "News refresh completed."
-          else
-            echo "::warning::News refresh failed. Keeping existing news."
-          fi
-
+        id: refresh
+        continue-on-error: true
+        run: python3 update.py
+      - name: Report refresh status
+        if: steps.refresh.outcome == 'failure'
+        run: echo "::warning::News refresh failed. Existing published news will be retained."
       - name: Prepare website
         run: |
           test -f index.html
           test -f news.json
+          test -f players.json
+          test -f tactics.json
           mkdir -p public
-          cp index.html news.json public/
-
-      - name: Configure Pages
-        uses: actions/configure-pages@v5
-
-      - name: Upload website
-        uses: actions/upload-pages-artifact@v3
+          cp index.html news.json players.json tactics.json public/
+          if [ -f news_status.json ]; then cp news_status.json public/; fi
+          touch public/.nojekyll
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
         with:
           path: public
-
       - name: Deploy website
         id: deployment
         uses: actions/deploy-pages@v4
