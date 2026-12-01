@@ -1,14 +1,108 @@
-import json, urllib.request, urllib.parse, xml.etree.ElementTree as ET
-from datetime import datetime, timezone
+import json, re, time, urllib.parse, urllib.request, xml.etree.ElementTree as ET
+from datetime import datetime, timezone, timedelta
+from email.utils import parsedate_to_datetime
 from pathlib import Path
-items=[]
-for name,domain in [('ATP','atptour.com'),('WTA','wtatennis.com'),('Australian Open','ausopen.com'),('Roland-Garros','rolandgarros.com'),('Wimbledon','wimbledon.com'),('US Open','usopen.org')]:
+
+ROOT = Path(__file__).resolve().parent
+NEWS = ROOT / "news.json"
+STATUS = ROOT / "news_status.json"
+SOURCES = [
+    ("ATP", "atptour.com"), ("WTA", "wtatennis.com"),
+    ("Australian Open", "ausopen.com"), ("Roland-Garros", "rolandgarros.com"),
+    ("Wimbledon", "wimbledon.com"), ("US Open", "usopen.org")
+]
+NOISE = re.compile(r"\\b(shop|store|merchandise|museum|tickets|newsletter|sign.?up|booking)\\b", re.I)
+
+def parse_date(raw):
     try:
-        url='https://news.google.com/rss/search?'+urllib.parse.urlencode({'q':f'site:{domain} tennis when:7d','hl':'en-US','gl':'US','ceid':'US:en'})
-        with urllib.request.urlopen(url,timeout=20) as r: root=ET.fromstring(r.read())
-        for x in root.findall('./channel/item')[:8]:
-            link=x.findtext('link','')
-            if link.startswith('https://'): items.append(dict(title=x.findtext('title',''),url=link,date=x.findtext('pubDate',''),source=name))
-    except Exception as e: print(name,e)
-if not items: raise SystemExit('No headlines retrieved; preserving previous index')
-Path(__file__).with_name('news.json').write_text(json.dumps({'updated':datetime.now(timezone.utc).isoformat(),'items':items},ensure_ascii=False),encoding='utf-8')
+        value = parsedate_to_datetime(raw)
+        return (value if value.tzinfo else value.replace(tzinfo=timezone.utc)).astimezone(timezone.utc)
+    except Exception:
+        return None
+
+def category(title):
+    low = title.lower()
+    if any(x in low for x in ("beat", "defeat", "win", "final", "match", "davis cup")): return "match"
+    if any(x in low for x in ("ranking", "player", "injury", "comeback", "coach")): return "player"
+    if any(x in low for x in ("draw", "schedule", "wildcard", "wild card", "tournament")): return "tournament"
+    return "news"
+
+def translate(title):
+    # Best-effort public endpoint; English original is always retained.
+    params = urllib.parse.urlencode({"client":"gtx","sl":"en","tl":"zh-CN","dt":"t","q":title})
+    req = urllib.request.Request("https://translate.googleapis.com/translate_a/single?"+params,
+                                 headers={"User-Agent":"Mozilla/5.0"})
+    try:
+        with urllib.request.urlopen(req, timeout=7) as response:
+            data = json.loads(response.read().decode("utf-8"))
+        return "".join(part[0] for part in (data[0] or []) if part and part[0]).strip()
+    except Exception:
+        return ""
+
+def fetch(name, domain):
+    params = urllib.parse.urlencode({"q":f"site:{domain} tennis when:7d -shop -store -tickets -museum -newsletter",
+                                     "hl":"en-US","gl":"US","ceid":"US:en"})
+    req = urllib.request.Request("https://news.google.com/rss/search?"+params,
+                                 headers={"User-Agent":"TennisIQ/2.2"})
+    with urllib.request.urlopen(req, timeout=18) as response:
+        root = ET.fromstring(response.read())
+    cutoff = datetime.now(timezone.utc) - timedelta(days=7)
+    rows = []
+    for node in root.findall("./channel/item"):
+        title = (node.findtext("title") or "").strip()
+        url = (node.findtext("link") or "").strip()
+        raw_date = node.findtext("pubDate") or ""
+        dt = parse_date(raw_date)
+        if not title or not url.startswith("https://") or NOISE.search(title): continue
+        if dt and dt < cutoff: continue
+        rows.append({"title_en":title,"title_zh":"","translation_status":"pending",
+                     "url":url,"published_at":dt.isoformat() if dt else "",
+                     "date":dt.strftime("%Y-%m-%d %H:%M UTC") if dt else raw_date,
+                     "source":name,"category":category(title)})
+        if len(rows) == 8: break
+    return rows
+
+def main():
+    now = datetime.now(timezone.utc).isoformat()
+    rows, ok, failed = [], [], []
+    for name, domain in SOURCES:
+        try:
+            found = fetch(name, domain)
+            rows.extend(found)
+            ok.append({"name":name,"count":len(found)})
+            print(f"[OK] {name}: {len(found)}")
+        except Exception as exc:
+            failed.append({"name":name,"error":str(exc)[:200]})
+            print(f"[WARN] {name}: {exc}")
+    seen, unique = set(), []
+    for row in rows:
+        key = re.sub(r"\\W+","",row["title_en"].lower())
+        if key and key not in seen:
+            seen.add(key); unique.append(row)
+    unique.sort(key=lambda x:x["published_at"], reverse=True)
+    unique = unique[:36]
+    if not unique:
+        status = {"status":"failed","updated_at":now,"item_count":0,"translated_count":0,
+                  "successful_sources":ok,"failed_sources":failed,
+                  "message":"No fresh headlines retrieved; retaining previous news."}
+        STATUS.write_text(json.dumps(status,ensure_ascii=False,indent=2),encoding="utf-8")
+        raise SystemExit("No fresh headlines; previous news.json retained")
+    translated = 0
+    for row in unique:
+        zh = translate(row["title_en"])
+        if zh:
+            row["title_zh"] = zh
+            row["translation_status"] = "translated"
+            translated += 1
+        time.sleep(0.12)
+    state = "partial" if failed else "complete"
+    NEWS.write_text(json.dumps({"schema_version":2,"updated_at":now,"status":state,"items":unique},
+                               ensure_ascii=False,indent=2),encoding="utf-8")
+    status = {"status":state,"updated_at":now,"item_count":len(unique),
+              "translated_count":translated,"translation_pending":len(unique)-translated,
+              "successful_sources":ok,"failed_sources":failed,
+              "message":"Some sources failed; successful sources were published." if failed else "All sources checked."}
+    STATUS.write_text(json.dumps(status,ensure_ascii=False,indent=2),encoding="utf-8")
+    print(json.dumps(status,ensure_ascii=False))
+
+if __name__ == "__main__": main()
