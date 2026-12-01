@@ -9,7 +9,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: write
+  contents: read
   pages: write
   id-token: write
 
@@ -20,29 +20,38 @@ concurrency:
 jobs:
   publish:
     runs-on: ubuntu-latest
+
     environment:
       name: github-pages
-      url: ${{ steps.deploy.outputs.page_url }}
+      url: ${{ steps.deployment.outputs.page_url }}
+
     steps:
-      - uses: actions/checkout@v4
+      - name: Checkout repository
+        uses: actions/checkout@v4
 
-      - name: Refresh headlines
-        run: python3 update.py || echo 'Refresh failed; retaining previous headlines'
-
-      - name: Persist headlines
+      - name: Refresh tennis headlines
         run: |
-          git config user.name tennis-iq-bot
-          git config user.email bot@users.noreply.github.com
-          git add news.json
-          git diff --cached --quiet || (git commit -m 'Update headlines' && git push)
+          if python3 update.py; then
+            echo "News refresh completed."
+          else
+            echo "::warning::News refresh failed. Keeping existing news."
+          fi
 
-      - uses: actions/configure-pages@v5
+      - name: Prepare website
+        run: |
+          test -f index.html
+          test -f news.json
+          mkdir -p public
+          cp index.html news.json public/
 
-      - run: mkdir public && cp index.html news.json public/
+      - name: Configure Pages
+        uses: actions/configure-pages@v5
 
-      - uses: actions/upload-pages-artifact@v3
+      - name: Upload website
+        uses: actions/upload-pages-artifact@v3
         with:
           path: public
 
-      - uses: actions/deploy-pages@v4
-        id: deploy
+      - name: Deploy website
+        id: deployment
+        uses: actions/deploy-pages@v4
