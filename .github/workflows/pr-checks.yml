@@ -1,0 +1,91 @@
+name: Tennis IQ PR checks
+on:
+  pull_request:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  browser:
+    name: Tennis IQ browser tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install Chromium
+        run: |
+          npm install --no-save --ignore-scripts playwright@1.56.1
+          ./node_modules/.bin/playwright install --with-deps chromium
+      - name: Test the site on desktop and mobile
+        run: |
+          mkdir -p preview
+          cp index.html players.json tactics.json news.json news_status.json preview/
+          python3 -m http.server 8080 --bind 127.0.0.1 --directory preview &
+          trap 'kill $!' EXIT
+          curl -fsS --retry 5 --retry-connrefused http://127.0.0.1:8080/ -o /dev/null
+          node <<'JS'
+          const {chromium} = require('playwright');
+          const assert = require('node:assert/strict');
+          const sources = ['ATP','WTA','Australian Open','Roland-Garros','Wimbledon','US Open'];
+          const items = sources.map((source,i)=>({
+            source, title_en:'Story '+i, url:'https://example.org/'+i,
+            date:'2026-01-01T00:00:00Z', category:'news'
+          }));
+          for(const [name,key] of [['players','players'],['tactics','tactics'],['news','items']]){
+            const rows = require('./preview/'+name+'.json')[key];
+            assert(Array.isArray(rows) && (name==='news'||rows.length>0), name);
+          }
+          require('./preview/news_status.json');
+          async function run(){
+            const browser = await chromium.launch();
+            try {
+              for(const width of [1280,390]){
+                const page = await browser.newPage({viewport:{width,height:850}});
+                page.setDefaultTimeout(6000);
+                const errors = [];
+                page.on('pageerror',e=>errors.push(e.message));
+                page.on('response',r=>{if(r.url().startsWith('http://127.0.0.1:8080/') && r.status()>=400) errors.push(r.url())});
+                const click = name=>page.getByRole('button',{name,exact:true}).click();
+                const news = page.locator('#newsList article.news');
+                const titles = ()=>news.locator('h3').allTextContents();
+                await page.goto('http://127.0.0.1:8080/');
+                for(const name of ['球员数据库','比赛战术','实战训练','每日情报']){
+                  await click(name);
+                  await page.locator('#content h2').waitFor();
+                }
+                await page.locator('#allNews[aria-pressed=true]').waitFor();
+                const actual = await news.count();
+                assert.equal(await page.locator('#allNews').innerText(),'全部 · '+actual);
+                console.log('Archive stories',actual);
+                // Fixed samples also exercise tournaments missing from the archive.
+                await page.route('**/news.json*',route=>route.fulfill({json:{items}}));
+                await page.reload();
+                await click('每日情报');
+                assert.equal(await page.locator('#content details').count(),0);
+                assert.deepEqual(await page.locator('#channels button').allTextContents(),['全部 · 6','ATP · 1','WTA · 1']);
+                const slam = page.getByRole('combobox',{name:'四大满贯'});
+                assert.deepEqual(await slam.locator('option:enabled').allTextContents(),['澳网 · 1','法网 · 1','温网 · 1','美网 · 1']);
+                const original = await titles();
+                assert.equal(original.length,6);
+                for(const [i,source] of sources.entries()){
+                  if(i<2) await click(source+' · 1');
+                  else await slam.selectOption({value:source});
+                  assert.deepEqual(await titles(),['Story '+i]);
+                }
+                await click('全部 · 6');
+                assert.deepEqual(await titles(),original);
+                await click('EN / 中文');
+                await page.getByRole('combobox',{name:'Grand Slams'}).waitFor();
+                assert.equal(await news.count(),6);
+                assert.deepEqual(errors,[]);
+                console.log('PASS',width);
+                await page.close();
+              }
+            } finally {await browser.close()}
+          }
+          run().catch(e=>{console.error(e);process.exitCode=1});
+          JS
