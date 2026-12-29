@@ -35,13 +35,25 @@ def translate(title):
     try:
         with urllib.request.urlopen(req, timeout=7) as response:
             data = json.loads(response.read().decode("utf-8"))
-        return "".join(part[0] for part in (data[0] or []) if part and part[0]).strip()
+        result = "".join(part[0] for part in (data[0] or []) if part and part[0]).strip()
+        if result: return result
     except Exception:
-        return ""
+        pass
+    # Public English headlines only. Avoid sending oversized queries.
+    if len(title.encode()) <= 500:
+        params = urllib.parse.urlencode({"q":title,"langpair":"en|zh-CN"})
+        try:
+            with urllib.request.urlopen("https://api.mymemory.translated.net/get?"+params, timeout=5) as response:
+                data = json.load(response)
+            if str(data.get("responseStatus")) == "200":
+                return data["responseData"]["translatedText"].strip()
+        except Exception:
+            pass
+    return ""
 
 TOPICS = {
     "ATP": '"ATP Tour"',
-    "WTA": '("WTA" OR "women’s tennis")',
+    "WTA": '"WTA"',
     "Australian Open": '"Australian Open"',
     "Roland-Garros": '("Roland Garros" OR "French Open")',
     "Wimbledon": '"Wimbledon"',
@@ -68,11 +80,24 @@ def fetch(name, domain, supplement=False):
         if not dt or dt < cutoff or dt > datetime.now(timezone.utc): continue
         publisher = (node.findtext("source") or "").strip()
         if supplement and not publisher: continue
+        headline = title.rsplit(" - ", 1)[0]
+        if len(headline.split()) < 4 or re.search(r"\b(myWimbledon|Britannica|NCAA|college|university|Nittany Lions|scholarships|day schedule)\b",title,re.I):
+            continue
+        if supplement:
+            topic = {
+                "Australian Open":r"Australian Open|Aussie Open|AO 202[0-9]",
+                "Roland-Garros":r"Roland.Garros|French Open",
+                "Wimbledon":r"Wimbledon",
+                "US Open":r"U[.]?S[.]? Open",
+                "WTA":r"\bWTA\b|women.s tennis",
+                "ATP":r"\bATP\b",
+            }
+            if not re.search(topic[name],headline,re.I): continue
         rows.append({"title_en":title,"title_zh":"","translation_status":"pending",
                      "url":url,"published_at":dt.isoformat() if dt else "",
                      "date":dt.strftime("%Y-%m-%d %H:%M UTC") if dt else raw_date,
                      "source":name,"publisher":publisher or domain,"category":category(title)})
-        if len(rows) == 12: break
+        if len(rows) == 24: break
     return rows
 
 def main():
