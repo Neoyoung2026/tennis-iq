@@ -11,7 +11,7 @@ SOURCES = [
     ("Australian Open", "ausopen.com"), ("Roland-Garros", "rolandgarros.com"),
     ("Wimbledon", "wimbledon.com"), ("US Open", "usopen.org")
 ]
-NOISE = re.compile(r"\\b(shop|store|merchandise|museum|tickets|newsletter|sign.?up|booking)\\b", re.I)
+NOISE = re.compile(r"\b(shop|store|merchandise|museum|tickets|newsletter|sign.?up|booking|slamtracker|hospitality|gift|insider|merch|privacy|official website|golf|football|cricket)\b", re.I)
 
 def parse_date(raw):
     try:
@@ -39,14 +39,25 @@ def translate(title):
     except Exception:
         return ""
 
-def fetch(name, domain):
-    params = urllib.parse.urlencode({"q":f"site:{domain} tennis when:7d -shop -store -tickets -museum -newsletter",
+TOPICS = {
+    "ATP": '"ATP Tour"',
+    "WTA": '("WTA" OR "women’s tennis")',
+    "Australian Open": '"Australian Open"',
+    "Roland-Garros": '("Roland Garros" OR "French Open")',
+    "Wimbledon": '"Wimbledon"',
+    "US Open": '("US Open" OR "U.S. Open")',
+}
+
+def fetch(name, domain, supplement=False):
+    query = TOPICS[name] + " tennis -golf -cricket -football" if supplement else "site:" + domain
+    days = 30 if supplement else 7
+    params = urllib.parse.urlencode({"q":f"{query} when:{days}d -shop -store -tickets -museum -newsletter",
                                      "hl":"en-US","gl":"US","ceid":"US:en"})
     req = urllib.request.Request("https://news.google.com/rss/search?"+params,
-                                 headers={"User-Agent":"TennisIQ/2.2"})
+                                 headers={"User-Agent":"TennisIQ/2.3"})
     with urllib.request.urlopen(req, timeout=18) as response:
         root = ET.fromstring(response.read())
-    cutoff = datetime.now(timezone.utc) - timedelta(days=7)
+    cutoff = datetime.now(timezone.utc) - timedelta(days=days)
     rows = []
     for node in root.findall("./channel/item"):
         title = (node.findtext("title") or "").strip()
@@ -54,33 +65,41 @@ def fetch(name, domain):
         raw_date = node.findtext("pubDate") or ""
         dt = parse_date(raw_date)
         if not title or not url.startswith("https://") or NOISE.search(title): continue
-        if dt and dt < cutoff: continue
+        if not dt or dt < cutoff or dt > datetime.now(timezone.utc): continue
+        publisher = (node.findtext("source") or "").strip()
+        if supplement and not publisher: continue
         rows.append({"title_en":title,"title_zh":"","translation_status":"pending",
                      "url":url,"published_at":dt.isoformat() if dt else "",
                      "date":dt.strftime("%Y-%m-%d %H:%M UTC") if dt else raw_date,
-                     "source":name,"category":category(title)})
-        if len(rows) == 8: break
+                     "source":name,"publisher":publisher or domain,"category":category(title)})
+        if len(rows) == 12: break
     return rows
 
 def main():
     now = datetime.now(timezone.utc).isoformat()
-    rows, ok, failed = [], [], []
+    unique, ok, failed = [], [], []
     for name, domain in SOURCES:
-        try:
-            found = fetch(name, domain)
-            rows.extend(found)
-            ok.append({"name":name,"count":len(found)})
-            print(f"[OK] {name}: {len(found)}")
-        except Exception as exc:
-            failed.append({"name":name,"error":str(exc)[:200]})
-            print(f"[WARN] {name}: {exc}")
-    seen, unique = set(), []
-    for row in rows:
-        key = re.sub(r"\\W+","",row["title_en"].lower())
-        if key and key not in seen:
-            seen.add(key); unique.append(row)
+        found = {}
+        for supplement in (False, True):
+            try:
+                for row in fetch(name, domain, supplement):
+                    headline = row["title_en"].rsplit(" - ", 1)[0]
+                    key = re.sub(r"\W+", "", headline.lower())
+                    if key:
+                        found.setdefault(key, row)
+            except Exception as exc:
+                failed.append({"name":name,"error":str(exc)[:200]})
+                print(f"[WARN] {name}: {exc}")
+            if len(found) >= 4:
+                break
+        selection = sorted(found.values(), key=lambda x:x["published_at"], reverse=True)[:6]
+        unique.extend(selection)
+        if selection:
+            ok.append({"name":name,"count":len(selection)})
+        elif not any(f["name"] == name for f in failed):
+            failed.append({"name":name,"error":"No recent headlines"})
+        print(f"{name}: {len(selection)}")
     unique.sort(key=lambda x:x["published_at"], reverse=True)
-    unique = unique[:36]
     if not unique:
         status = {"status":"failed","updated_at":now,"item_count":0,"translated_count":0,
                   "successful_sources":ok,"failed_sources":failed,
@@ -106,3 +125,4 @@ def main():
     print(json.dumps(status,ensure_ascii=False))
 
 if __name__ == "__main__": main()
+
